@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Triedenie odpadu na Slovensku</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --green-dark: #1a3d2b;
+      --green-mid: #2d6a4f;
+      --green-light: #52b788;
+      --green-pale: #b7e4c7;
+      --accent: #f4a261;
+      --accent2: #e76f51;
+      --cream: #fefae0;
+      --text: #1a1a1a;
+      --text-muted: #555;
+      --white: #ffffff;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Source Sans 3', sans-serif;
+      background: var(--cream);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--green-dark);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2.5rem;
+      height: 60px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+    }
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem;
+      color: var(--green-pale);
+      letter-spacing: 0.03em;
+    }
+    .nav-links { display: flex; gap: 0.2rem; }
+    .nav-links a {
+      color: var(--green-pale);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 0.4rem 0.9rem;
+      border-radius: 4px;
+      transition: background 0.2s, color 0.2s;
+    }
+    .nav-links a:hover {
+      background: var(--green-light);
+      color: var(--green-dark);
+    }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 92vh;
+      background:
+        linear-gradient(160deg, rgba(26,61,43,0.93) 0%, rgba(45,106,79,0.80) 60%, rgba(82,183,136,0.55) 100%),
+        repeating-linear-gradient(45deg, transparent, transparent 40px, rgba(255,255,255,0.03) 40px, rgba(255,255,255,0.03) 80px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 4rem 2rem 6rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      width: 600px; height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(82,183,136,0.18) 0%, transparent 70%);
+      top: -100px; right: -100px;
+    }
+    .hero-tag {
+      display: inline-block;
+      background: var(--green-light);
+      color: var(--green-dark);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 0.35rem 1.1rem;
+      border-radius: 50px;
+      margin-bottom: 1.5rem;
+      animation: fadeUp 0.6s ease both;
+    }
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.8rem, 7vw, 5.5rem);
+      font-weight: 900;
+      color: var(--white);
+      line-height: 1.08;
+      max-width: 800px;
+      animation: fadeUp 0.7s 0.1s ease both;
+    }
+    .hero h1 span { color: var(--green-pale); }
+    .hero-sub {
+      margin-top: 1.4rem;
+      font-size: 1.15rem;
+      color: rgba(255,255,255,0.78);
+      max-width: 580px;
+      font-weight: 300;
+      line-height: 1.7;
+      animation: fadeUp 0.7s 0.2s ease both;
+    }
+    .hero-stats {
+      display: flex;
+      gap: 2.5rem;
+      margin-top: 3.5rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      animation: fadeUp 0.7s 0.35s ease both;
+    }
+    .stat-card {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.15);
+      backdrop-filter: blur(8px);
+      border-radius: 16px;
+      padding: 1.4rem 2rem;
+      text-align: center;
+      min-width: 150px;
+      transition: transform 0.25s, background 0.25s;
+    }
+    .stat-card:hover {
+      transform: translateY(-5px);
+      background: rgba(255,255,255,0.14);
+    }
+    .stat-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: var(--green-pale);
+      line-height: 1;
+    }
+    .stat-label {
+      font-size: 0.78rem;
+      color: rgba(255,255,255,0.7);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-top: 0.4rem;
+    }
+    .scroll-hint {
+      position: absolute;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 0.4rem;
+      color: rgba(255,255,255,0.45);
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      animation: bounce 2s infinite;
+    }
+    .scroll-hint::after {
+      content: '';
+      width: 1px; height: 40px;
+      background: linear-gradient(to bottom, rgba(255,255,255,0.4), transparent);
+    }
+
+    /* ── SECTION BASE ── */
+    section { padding: 5rem 2rem; }
+    .container { max-width: 1100px; margin: 0 auto; }
+    .section-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--green-mid);
+      margin-bottom: 0.7rem;
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 900;
+      color: var(--green-dark);
+      line-height: 1.15;
+      margin-bottom: 1.2rem;
+    }
+    .section-title span { color: var(--green-mid); }
+    .section-intro {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      max-width: 680px;
+      line-height: 1.75;
+    }
+
+    /* ── TRIEDENIE ZLOŽKY ── */
+    #triedenie { background: var(--white); }
+    .bins-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1.2rem;
+      margin-top: 3rem;
+    }
+    .bin-card {
+      border-radius: 16px;
+      padding: 1.8rem 1.4rem;
+      text-align: center;
+      transition: transform 0.25s, box-shadow 0.25s;
+      position: relative;
+      overflow: hidden;
+    }
+    .bin-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: inherit;
+      opacity: 0.15;
+      z-index: 0;
+    }
+    .bin-card:hover { transform: translateY(-6px); box-shadow: 0 12px 30px rgba(0,0,0,0.12); }
+    .bin-card > * { position: relative; z-index: 1; }
+    .bin-icon { font-size: 2.8rem; margin-bottom: 0.8rem; display: block; }
+    .bin-title { font-family: 'Playfair Display', serif; font-size: 1.05rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .bin-items { font-size: 0.82rem; line-height: 1.6; }
+
+    .bin-blue { background: #dbeafe; color: #1e3a8a; }
+    .bin-yellow { background: #fef9c3; color: #713f12; }
+    .bin-green { background: #dcfce7; color: #14532d; }
+    .bin-orange { background: #ffedd5; color: #7c2d12; }
+    .bin-red { background: #fee2e2; color: #7f1d1d; }
+    .bin-grey { background: #f3f4f6; color: #1f2937; }
+
+    /* ── ŠTATISTIKY ── */
+    #statistiky { background: var(--green-dark); color: var(--white); }
+    #statistiky .section-title { color: var(--green-pale); }
+    #statistiky .section-title span { color: var(--accent); }
+    #statistiky .section-label { color: var(--green-light); }
+    #statistiky .section-intro { color: rgba(255,255,255,0.7); }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+      margin-top: 3rem;
+    }
+    .stats-card {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 16px;
+      padding: 2rem;
+      transition: background 0.25s, transform 0.25s;
+    }
+    .stats-card:hover { background: rgba(255,255,255,0.12); transform: translateY(-4px); }
+    .stats-card h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      color: var(--accent);
+      margin-bottom: 1.2rem;
+      padding-bottom: 0.8rem;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .bar-item { margin-bottom: 1rem; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 0.35rem; color: rgba(255,255,255,0.85); }
+    .bar-track { background: rgba(255,255,255,0.1); border-radius: 50px; height: 8px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 50px; background: linear-gradient(90deg, var(--green-light), var(--accent)); animation: growBar 1.2s ease both; }
+
+    /* ── ZÁLOHOVANIE ── */
+    #zalohovanie { background: var(--cream); }
+    .zalo-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      align-items: start;
+      margin-top: 3rem;
+    }
+    @media (max-width: 720px) { .zalo-grid { grid-template-columns: 1fr; } }
+    .zalo-info-list { list-style: none; display: flex; flex-direction: column; gap: 1rem; margin-top: 1.5rem; }
+    .zalo-info-list li {
+      display: flex; align-items: flex-start; gap: 1rem;
+      background: var(--white);
+      border-radius: 12px;
+      padding: 1rem 1.2rem;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+    .zalo-info-list .ico { font-size: 1.5rem; flex-shrink: 0; margin-top: 0.1rem; }
+    .zalo-result-card {
+      background: var(--green-dark);
+      color: var(--white);
+      border-radius: 20px;
+      padding: 2.5rem;
+      position: sticky;
+      top: 80px;
+    }
+    .zalo-result-card h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem;
+      color: var(--green-pale);
+      margin-bottom: 1.5rem;
+    }
+    .result-num { font-family: 'Playfair Display', serif; font-size: 3rem; font-weight: 900; color: var(--accent); line-height: 1; }
+    .result-desc { font-size: 0.88rem; color: rgba(255,255,255,0.65); margin-top: 0.3rem; margin-bottom: 1.5rem; }
+
+    /* ── MESTÁ ── */
+    #mesta { background: var(--white); }
+    .mestá-table-wrap {
+      margin-top: 3rem;
+      overflow-x: auto;
+      border-radius: 16px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.93rem; }
+    thead tr { background: var(--green-dark); color: var(--green-pale); }
+    thead th { padding: 1rem 1.5rem; text-align: left; font-weight: 600; letter-spacing: 0.05em; font-size: 0.82rem; text-transform: uppercase; }
+    tbody tr { border-bottom: 1px solid #f0f0f0; transition: background 0.15s; }
+    tbody tr:hover { background: #f0fdf4; }
+    tbody td { padding: 0.9rem 1.5rem; }
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.7rem;
+      border-radius: 50px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .badge-good { background: #dcfce7; color: #14532d; }
+    .badge-mid { background: #fef9c3; color: #713f12; }
+    .badge-low { background: #fee2e2; color: #7f1d1d; }
+    .mini-bar { display: flex; align-items: center; gap: 0.7rem; }
+    .mini-track { flex: 1; height: 6px; background: #e5e7eb; border-radius: 50px; overflow: hidden; }
+    .mini-fill { height: 100%; border-radius: 50px; background: linear-gradient(90deg, var(--green-mid), var(--green-light)); }
+
+    /* ── LEGISLATÍVA ── */
+    #legislativa { background: #f8fdf9; }
+    .law-cards { display: flex; flex-direction: column; gap: 1.2rem; margin-top: 3rem; }
+    .law-card {
+      background: var(--white);
+      border-left: 4px solid var(--green-mid);
+      border-radius: 0 12px 12px 0;
+      padding: 1.5rem 2rem;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .law-card:hover { border-color: var(--accent); transform: translateX(5px); }
+    .law-card h3 { font-family: 'Playfair Display', serif; font-size: 1rem; color: var(--green-dark); margin-bottom: 0.5rem; }
+    .law-card p { font-size: 0.9rem; color: var(--text-muted); line-height: 1.65; margin-bottom: 0.6rem; }
+    .law-card a { font-size: 0.82rem; color: var(--green-mid); text-decoration: none; font-weight: 600; }
+    .law-card a:hover { text-decoration: underline; }
+
+    /* ── ZDROJE ── */
+    #zdroje { background: var(--green-dark); }
+    #zdroje .section-title { color: var(--green-pale); }
+    #zdroje .section-label { color: var(--green-light); }
+    .sources-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-top: 3rem; }
+    .source-item {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px;
+      padding: 1.2rem 1.5rem;
+      transition: background 0.2s;
+    }
+    .source-item:hover { background: rgba(255,255,255,0.12); }
+    .source-num { font-size: 0.72rem; font-weight: 700; color: var(--accent); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.4rem; }
+    .source-name { font-size: 0.92rem; color: var(--white); font-weight: 600; margin-bottom: 0.4rem; }
+    .source-item a { font-size: 0.78rem; color: var(--green-light); text-decoration: none; word-break: break-all; }
+    .source-item a:hover { text-decoration: underline; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: #0d1f16;
+      color: rgba(255,255,255,0.55);
+      text-align: center;
+      padding: 2.5rem 1rem;
+      font-size: 0.88rem;
+      line-height: 1.8;
+    }
+    footer strong { color: var(--green-pale); }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(28px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(8px); }
+    }
+    @keyframes growBar {
+      from { width: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">🌿 Odpad &amp; Príroda</div>
+  <div class="nav-links">
+    <a href="#triedenie">Triedenie</a>
+    <a href="#statistiky">Štatistiky</a>
+    <a href="#zalohovanie">Zálohovanie</a>
+    <a href="#mesta">Mestá</a>
+    <a href="#legislativa">Zákony</a>
+    <a href="#zdroje">Zdroje</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <span class="hero-tag">🌍 Environmentálna téma</span>
+  <h1>Triedenie odpadu<br><span>na Slovensku</span></h1>
+  <p class="hero-sub">
+    Ako separujeme, recyklujeme a znižujeme objem odpadu v slovenských domácnostiach a mestách.
+  </p>
+  <div class="hero-stats">
+    <div class="stat-card">
+      <div class="stat-num">2,65</div>
+      <div class="stat-label">mil. ton komunálneho<br>odpadu (2024)</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">~500 kg</div>
+      <div class="stat-label">odpadu na<br>obyvateľa ročne</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">92 %</div>
+      <div class="stat-label">návratnosť<br>PET fliaš (2023)</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">39 %</div>
+      <div class="stat-label">skládkovanie<br>(2022, bolo 73 %)</div>
+    </div>
+  </div>
+  <div class="scroll-hint">Posúňte nadol</div>
+</section>
+
+<!-- TRIEDENIE ZLOŽKY -->
+<section id="triedenie">
+  <div class="container">
+    <div class="section-label">Ako triediť</div>
+    <h2 class="section-title">Farebné nádoby a <span>čo do nich patrí</span></h2>
+    <p class="section-intro">
+      Správne triedenie začína poznaním, čo patrí do ktorej nádoby. Na Slovensku sa komunálny odpad separuje do farebných kontajnerov podľa druhu materiálu.
+    </p>
+    <div class="bins-grid">
+      <div class="bin-card bin-blue">
+        <span class="bin-icon">📘</span>
+        <div class="bin-title">Modrá – Papier</div>
+        <div class="bin-items">Noviny, časopisy, zošity, krabice, lepenka, knihy bez väzby</div>
+      </div>
+      <div class="bin-card bin-yellow">
+        <span class="bin-icon">🟡</span>
+        <div class="bin-title">Žltá – Plasty</div>
+        <div class="bin-items">PET fľaše, fólie, tašky, polystyrén, plastové obaly</div>
+      </div>
+      <div class="bin-card bin-green">
+        <span class="bin-icon">🟢</span>
+        <div class="bin-title">Zelená – Sklo</div>
+        <div class="bin-items">Fľaše, poháre, zaváraninové sklá (bez uzáverov a fliaš s PET zálohom)</div>
+      </div>
+      <div class="bin-card bin-orange">
+        <span class="bin-icon">🟤</span>
+        <div class="bin-title">Hnedá – Bioodpad</div>
+        <div class="bin-items">Šupy, zvyšky jedla, kávové usadeniny, záhradný odpad, lístie</div>
+      </div>
+      <div class="bin-card bin-red">
+        <span class="bin-icon">⚠️</span>
+        <div class="bin-title">Nebezpečný odpad</div>
+        <div class="bin-items">Batérie, lieky, farby, oleje, elektroodpad – zberný dvor!</div>
+      </div>
+      <div class="bin-card bin-grey">
+        <span class="bin-icon">🗑️</span>
+        <div class="bin-title">Čierna – Zmesový</div>
+        <div class="bin-items">Čo sa nedá vytriediť inde – špinavé obaly, hygienické potreby</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ŠTATISTIKY -->
+<section id="statistiky">
+  <div class="container">
+    <div class="section-label">Čísla a fakty</div>
+    <h2 class="section-title">Štatistiky <span>odpadového hospodárstva</span></h2>
+    <p class="section-intro">
+      Slovensko v recyklácii napreduje, no stále zaostáva za priemerom EÚ. Pozrime sa na konkrétne čísla.
+    </p>
+    <div class="stats-grid">
+      <div class="stats-card">
+        <h3>📊 Miera recyklácie (% komunálneho odpadu)</h3>
+        <div class="bar-item">
+          <div class="bar-label"><span>Slovensko 2022</span><span>57 %</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:57%"></div></div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-label"><span>Priemer EÚ 2022</span><span>74 %</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:74%"></div></div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-label"><span>Rakúsko</span><span>97 %</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:97%"></div></div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-label"><span>Cieľ EÚ 2035</span><span>65 %</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:65%; background: linear-gradient(90deg, #f4a261, #e76f51)"></div></div>
+        </div>
+      </div>
+      <div class="stats-card">
+        <h3>🏗️ Skládkovanie (kg/obyvateľ ročne)</h3>
+        <div class="bar-item">
+          <div class="bar-label"><span>Slovensko 2012</span><span>224 kg</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:95%"></div></div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-label"><span>Slovensko 2022</span><span>188 kg</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:80%"></div></div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-label"><span>Priemer EÚ 2022</span><span>~118 kg</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:50%"></div></div>
+        </div>
+        <p style="margin-top:1rem; font-size:0.82rem; color:rgba(255,255,255,0.55);">
+          Cieľ EÚ: max. 10 % skládkovanie do roku 2035
+        </p>
+      </div>
+      <div class="stats-card">
+        <h3>📈 Vývoj produkcie komunálneho odpadu (mil. ton)</h3>
+        <div class="bar-item">
+          <div class="bar-label"><span>2021 – rekord</span><span>2,71 mil. ton</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:100%"></div></div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-label"><span>2022</span><span>2,60 mil. ton</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:96%"></div></div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-label"><span>2023</span><span>2,56 mil. ton</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:94%"></div></div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-label"><span>2024</span><span>2,65 mil. ton (+3,5 %)</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:98%; background: linear-gradient(90deg, #f4a261, #e76f51)"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ZÁLOHOVANIE -->
+<section id="zalohovanie">
+  <div class="container">
+    <div class="section-label">Zálohovací systém</div>
+    <h2 class="section-title">Zálohovanie <span>PET fliaš a plechoviek</span></h2>
+    <div class="zalo-grid">
+      <div>
+        <p class="section-intro">
+          Zálohovanie jednorazových nápojových obalov štartovalo na Slovensku od 1. januára 2022. Je to jeden z najúspešnejších nástrojov triedeného zberu v histórii krajiny.
+        </p>
+        <ul class="zalo-info-list">
+          <li>
+            <span class="ico">📜</span>
+            <span><strong>Zákon č. 302/2019 Z.z.</strong> – zákon o zálohovaní jednorazových obalov nadobudol účinnosť 1. 12. 2019, zálohovanie spustené od 1. 1. 2022.</span>
+          </li>
+          <li>
+            <span class="ico">💰</span>
+            <span><strong>Výška zálohy:</strong> 0,12 € za PET fľašu, 0,10 € za plechovku. Platí pre fľaše a plechovky od 0,1 do 3 litrov.</span>
+          </li>
+          <li>
+            <span class="ico">🏪</span>
+            <span><strong>Povinnosť pre predajne</strong> s plochou nad 300 m². Menšie predajne sa môžu pripojiť dobrovoľne.</span>
+          </li>
+          <li>
+            <span class="ico">🔄</span>
+            <span><strong>Na Slovensku sa ročne predá</strong> ~1 miliarda PET fliaš a ~350 miliónov plechoviek. Pred zálohovaním končilo až 400 miliónov kusov na skládkach alebo v prírode.</span>
+          </li>
+          <li>
+            <span class="ico">🌍</span>
+            <span><strong>Inšpirácia pre okolie:</strong> Maďarsko zaviedlo zálohovanie v januári 2024, Česko plánuje od roku 2026.</span>
+          </li>
+        </ul>
+      </div>
+      <div class="zalo-result-card">
+        <h3>🏆 Výsledky zálohovania</h3>
+        <div>
+          <div class="result-num">70 %</div>
+          <div class="result-desc">návratnosť PET fliaš a plechoviek v roku 2022 (prvý rok)</div>
+        </div>
+        <div>
+          <div class="result-num">92 %</div>
+          <div class="result-desc">návratnosť v roku 2023 – predčasné splnenie cieľa EÚ (90 % do 2029)</div>
+        </div>
+        <div style="margin-top:1.5rem; padding:1.2rem; background:rgba(255,255,255,0.08); border-radius:12px;">
+          <p style="font-size:0.88rem; color:rgba(255,255,255,0.7); line-height:1.7;">
+            💡 <strong style="color:var(--green-pale);">Vedeli ste?</strong><br>
+            Dôsledným triedením by sme mohli vytriediť až <strong style="color:var(--accent);">92 %</strong> odpadu z domácností. Reálne sa vytriedi len okolo <strong style="color:var(--accent);">50 %</strong>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MESTÁ -->
+<section id="mesta">
+  <div class="container">
+    <div class="section-label">Porovnanie miest</div>
+    <h2 class="section-title">Ako triedia <span>slovenské mestá?</span></h2>
+    <p class="section-intro">
+      Úroveň vytriedenia hovorí o tom, koľko percent komunálneho odpadu sa v danom meste podarí vytriediť. Medzi mestami existujú obrovské rozdiely.
+    </p>
+    <div class="mestá-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Mesto</th>
+            <th>Vytriedenie (%)</th>
+            <th>Vizualizácia</th>
+            <th>Hodnotenie</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Banská Bystrica</strong></td>
+            <td>53,04 %</td>
+            <td><div class="mini-bar"><div class="mini-track"><div class="mini-fill" style="width:53%"></div></div></div></td>
+            <td><span class="badge badge-good">Výborné</span></td>
+          </tr>
+          <tr>
+            <td><strong>Trnava</strong></td>
+            <td>~49 %</td>
+            <td><div class="mini-bar"><div class="mini-track"><div class="mini-fill" style="width:49%"></div></div></div></td>
+            <td><span class="badge badge-good">Dobré</span></td>
+          </tr>
+          <tr>
+            <td><strong>Žilina</strong></td>
+            <td>~45 %</td>
+            <td><div class="mini-bar"><div class="mini-track"><div class="mini-fill" style="width:45%"></div></div></div></td>
+            <td><span class="badge badge-good">Dobré</span></td>
+          </tr>
+          <tr>
+            <td><strong>Nitra</strong></td>
+            <td>~41 %</td>
+            <td><div class="mini-bar"><div class="mini-track"><div class="mini-fill" style="width:41%"></div></div></div></td>
+            <td><span class="badge badge-mid">Priemer</span></td>
+          </tr>
+          <tr>
+            <td><strong>Trenčín</strong></td>
+            <td>~38 %</td>
+            <td><div class="mini-bar"><div class="mini-track"><div class="mini-fill" style="width:38%"></div></div></div></td>
+            <td><span class="badge badge-mid">Priemer</span></td>
+          </tr>
+          <tr>
+            <td><strong>Bratislava</strong></td>
+            <td>~35 %</td>
+            <td><div class="mini-bar"><div class="mini-track"><div class="mini-fill" style="width:35%"></div></div></div></td>
+            <td><span class="badge badge-mid">Priemer</span></td>
+          </tr>
+          <tr>
+            <td><strong>Prešov</strong></td>
+            <td>~30 %</td>
+            <td><div class="mini-bar"><div class="mini-track"><div class="mini-fill" style="width:30%"></div></div></div></td>
+            <td><span class="badge badge-low">Podpriemer</span></td>
+          </tr>
+          <tr>
+            <td><strong>Košice</strong></td>
+            <td>26,18 %</td>
+            <td><div class="mini-bar"><div class="mini-track"><div class="mini-fill" style="width:26%"></div></div></div></td>
+            <td><span class="badge badge-low">Najhoršie</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="margin-top:1rem; font-size:0.83rem; color:var(--text-muted);">* Zdroj: Odpady-portal.sk – dáta za rok 2022 pre 30 najväčších slovenských miest</p>
+  </div>
+</section>
+
+<!-- LEGISLATÍVA -->
+<section id="legislativa">
+  <div class="container">
+    <div class="section-label">Právny rámec</div>
+    <h2 class="section-title">Zákony a <span>európske smernice</span></h2>
+    <p class="section-intro">
+      Triedenie odpadu na Slovensku je upravené národnou aj európskou legislatívou. Tu sú najdôležitejšie právne predpisy.
+    </p>
+    <div class="law-cards">
+      <div class="law-card">
+        <h3>📋 Zákon č. 79/2015 Z.z. o odpadoch</h3>
+        <p>Základný zákon upravujúci celé odpadové hospodárstvo na Slovensku. Zaviedol systém rozšírenej zodpovednosti výrobcov (RZV) a povinnosť triedeného zberu pre obce a mestá. Za porušenie hrozí pokuta od 4 000 do 350 000 eur.</p>
+        <a href="https://www.slov-lex.sk/pravne-predpisy/SK/ZZ/2015/79/" target="_blank">🔗 slov-lex.sk – Zákon č. 79/2015 Z.z.</a>
+      </div>
+      <div class="law-card">
+        <h3>🍶 Zákon č. 302/2019 Z.z. o zálohovaní jednorazových obalov na nápoje</h3>
+        <p>Zákon zavádzajúci zálohový systém pre PET fľaše a plechovky. Účinný od 1. 12. 2019, zálohovanie spustené od 1. 1. 2022. Slovensko bolo prvou krajinou strednej Európy s týmto systémom.</p>
+        <a href="https://www.slov-lex.sk/pravne-predpisy/SK/ZZ/2019/302/" target="_blank">🔗 slov-lex.sk – Zákon č. 302/2019 Z.z.</a>
+      </div>
+      <div class="law-card">
+        <h3>🇪🇺 Smernica EÚ 2008/98/ES o odpadoch</h3>
+        <p>Rámcová smernica EÚ stanovujúca hierarchiu odpadového hospodárstva a ciele recyklácie. Cieľ: 65 % recyklácia komunálneho odpadu do roku 2035 a maximálne 10 % skládkovanie do roku 2035.</p>
+        <a href="https://eur-lex.europa.eu/legal-content/SK/TXT/?uri=CELEX:32008L0098" target="_blank">🔗 EUR-Lex – Smernica 2008/98/ES</a>
+      </div>
+      <div class="law-card">
+        <h3>♻️ Smernica EÚ 2019/904 o jednorazových plastoch (SUP smernica)</h3>
+        <p>Smernica zameraná na zníženie dopadu jednorazových plastov na životné prostredie. Cieľ: zber 90 % jednorazových plastových fliaš do roku 2025. Slovensko splnilo tento cieľ predčasne – v roku 2023 dosiahlo 92 % návratnosť.</p>
+        <a href="https://eur-lex.europa.eu/legal-content/SK/TXT/?uri=CELEX:32019L0904" target="_blank">🔗 EUR-Lex – Smernica 2019/904/EÚ</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ZDROJE -->
+<section id="zdroje">
+  <div class="container">
+    <div class="section-label">Literatúra a zdroje</div>
+    <h2 class="section-title">Použité zdroje</h2>
+    <div class="sources-grid">
+      <div class="source-item">
+        <div class="source-num">Zdroj 01</div>
+        <div class="source-name">Odpady-portal.sk – Štatistiky 2024</div>
+        <a href="https://www.odpady-portal.sk/Dokument/109068/odpady-smeti-statistiky-produkcia-odpadu-2024.aspx" target="_blank">odpady-portal.sk →</a>
+      </div>
+      <div class="source-item">
+        <div class="source-num">Zdroj 02</div>
+        <div class="source-name">Odpady-portal.sk – Recyklácia, skládky, spaľovne 2024</div>
+        <a href="https://www.odpady-portal.sk/Dokument/109139/odpady-skladky-recyklacia-spalovne-statistiky.aspx" target="_blank">odpady-portal.sk →</a>
+      </div>
+      <div class="source-item">
+        <div class="source-num">Zdroj 03</div>
+        <div class="source-name">Odpady-portal.sk – Triedenie v 30 najväčších mestách</div>
+        <a href="https://www.odpady-portal.sk/Dokument/107350/triedenie-odpadu-mesta-statistika.aspx" target="_blank">odpady-portal.sk →</a>
+      </div>
+      <div class="source-item">
+        <div class="source-num">Zdroj 04</div>
+        <div class="source-name">ISA – Recyklácia a skládkovanie SR vs. EÚ (2024)</div>
+        <a href="https://isa.gov.sk/2024/03/04/slovensko-sa-v-recyklacii-a-skladkovani-odpadu-zlepsuje-aj-tak-stale-nedosahuje-priemer-eu/" target="_blank">isa.gov.sk →</a>
+      </div>
+      <div class="source-item">
+        <div class="source-num">Zdroj 05</div>
+        <div class="source-name">Priatelia Zeme – Nula odpadu: Triedenie</div>
+        <a href="https://www.nulaodpadu.sk/triedme-odpad" target="_blank">nulaodpadu.sk →</a>
+      </div>
+      <div class="source-item">
+        <div class="source-num">Zdroj 06</div>
+        <div class="source-name">IEP MŽP SR – Ako von zo smetiska (2024)</div>
+        <a href="https://www.minzp.sk/files/iep/analyzy/ako_von_zo_smetiska_iep_aktualizacia_februar2024.pdf" target="_blank">minzp.sk →</a>
+      </div>
+      <div class="source-item">
+        <div class="source-num">Zdroj 07</div>
+        <div class="source-name">MŽP SR – FAQ zálohovanie</div>
+        <a href="https://www.minzp.sk/zalohovanie/najcastejsie-otazky.html" target="_blank">minzp.sk →</a>
+      </div>
+      <div class="source-item">
+        <div class="source-num">Zdroj 08</div>
+        <div class="source-name">Podnikajte.sk – Zálohovanie PET fliaš v SR</div>
+        <a href="https://www.podnikajte.sk/pripravovane-zmeny-v-legislature/zalohovanie-plastovych-pet-flias-plechoviek-sr-2022" target="_blank">podnikajte.sk →</a>
+      </div>
+      <div class="source-item">
+        <div class="source-num">Zdroj 09</div>
+        <div class="source-name">Štatistický úrad SR – Komunálny odpad</div>
+        <a href="https://slovak.statistics.sk" target="_blank">slovak.statistics.sk →</a>
+      </div>
+      <div class="source-item">
+        <div class="source-num">Zdroj 10</div>
+        <div class="source-name">euBrief/SME – Eurostat: Slovensko v recyklácii EÚ</div>
+        <a href="https://eubrief.sme.sk/zivotne-prostredie/c/eurostat-zverejnil-nove-odpadove-statistiky-slovensko-poskocilo" target="_blank">eubrief.sme.sk →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>🌿 <strong>Triedenie odpadu na Slovensku</strong> – školský environmentálny projekt</p>
+  <p style="margin-top:0.5rem;">Vypracovali: <strong>Damián Hóz, Jozef Brunčák, Aneta Brunčáková</strong></p>
+  <p style="margin-top:0.3rem; font-size:0.78rem; opacity:0.5;">Všetky údaje pochádzajú z verejne dostupných zdrojov (2024–2025)</p>
+</footer>
+
+</body>
+</html>
